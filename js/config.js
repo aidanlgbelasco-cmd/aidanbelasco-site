@@ -18,6 +18,12 @@ window.AB = {
     // { id: "XXXXXXXXXXX", title: "Film title" }
   ],
 
+  // Featured work at the top of the Hire page (YouTube videos, played on the page).
+  // Leave empty and the section stays hidden. id = the part after "watch?v=" in the YouTube link.
+  work: [
+    // { id: "XXXXXXXXXXX", title: "Quinceañera hype film" }
+  ],
+
   // The Watch page videos come from js/videos.js, which tools/update_videos.py
   // rewrites with the channel's 10 newest long-form videos.
   // Pulled from Shopify on 2026-11-16. Rebuild when prices or products change.

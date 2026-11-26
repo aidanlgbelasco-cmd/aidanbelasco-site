@@ -107,7 +107,7 @@
       el("p", {}, [el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), rel: "noopener", text: "Watch on YouTube" })])
     ]);
   }
-  [["#videos", "#videos-wrap", AB.videos], ["#films", "#films-wrap", AB.films]].forEach(function (g) {
+  [["#videos", "#videos-wrap", AB.videos], ["#films", "#films-wrap", AB.films], ["#work", "#work-wrap", AB.work]].forEach(function (g) {
     var box = $(g[0]), wrap = $(g[1]), list = g[2] || [];
     if (!box) return;
     wrap.hidden = !list.length;
