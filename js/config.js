@@ -21,7 +21,8 @@ window.AB = {
   // Featured work at the top of the Hire page (YouTube videos, played on the page).
   // Leave empty and the section stays hidden. id = the part after "watch?v=" in the YouTube link.
   work: [
-    { id: "SSe9Ih1Dgb8", title: "Quinceañera preview" }
+    { id: "SSe9Ih1Dgb8", title: "Quinceañera preview" },
+    { id: "DSoCyUmuM4I", title: "What's Left (short film)" }
   ],
 
   // The Watch page videos come from js/videos.js, which tools/update_videos.py
