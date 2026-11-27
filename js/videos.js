@@ -2,6 +2,11 @@
 window.AB = window.AB || {};
 window.AB.videos = [
   {
+    "id": "DSoCyUmuM4I",
+    "title": "What's Left · Short Film Preview",
+    "published": "2026-11-27"
+  },
+  {
     "id": "1Fa8hYPCCGY",
     "title": "I Only Ate New Jersey Gas Station Food for 48 Hours",
     "published": "2026-10-27"
@@ -45,10 +50,5 @@ window.AB.videos = [
     "id": "s2F-LxaoumA",
     "title": "WE BROUGHT THE TRAINS TO THE SALON",
     "published": "2026-02-20"
-  },
-  {
-    "id": "zrnvss-oETM",
-    "title": "Surviving The NJ Snow Storm - January Blizzard Vlog",
-    "published": "2026-02-01"
   }
 ];
