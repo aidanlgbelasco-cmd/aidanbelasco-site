@@ -232,3 +232,6 @@ footer a:hover{color:var(--ink)}
 /* What I do: when the three boxes fall into two columns, Production spans the full row (no empty block). */
 #services{container-type:inline-size}
 @container (min-width:521px) and (max-width:781px){.svc a:last-child{grid-column:1/-1}}
+
+/* Hire clip is the landscape quinceañera loop: keep the throne and dance floor in the narrow panel. */
+.panel[href="hire.html"] .poster,.panel[href="hire.html"] video{object-position:42% 50%}
