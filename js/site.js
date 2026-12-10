@@ -102,10 +102,16 @@
       });
       frame.parentNode.replaceChild(el("div", { class: "frame" }, [f]), frame);
     });
-    return el("article", { class: "vid" }, [
-      frame, el("h3", { text: v.title }),
-      el("p", {}, [el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), rel: "noopener", text: "Watch on YouTube" })])
-    ]);
+    var kids = [frame];
+    // Optional write-up (Hire page): a short label, then paragraphs. Without it the card is unchanged.
+    var about = (v.about || []).filter(function (t) { return String(t).trim(); });
+    if (about.length && v.tag) kids.push(el("span", { class: "tag", text: v.tag }));
+    kids.push(el("h3", { text: v.title }));
+    if (about.length) {
+      kids.push(el("div", { class: "about" }, about.map(function (t) { return el("p", { text: t }); })));
+    }
+    kids.push(el("p", {}, [el("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), rel: "noopener", text: "Watch on YouTube" })]));
+    return el("article", { class: "vid" + (about.length ? " has-about" : "") }, kids);
   }
   [["#videos", "#videos-wrap", AB.videos], ["#films", "#films-wrap", AB.films], ["#work", "#work-wrap", AB.work]].forEach(function (g) {
     var box = $(g[0]), wrap = $(g[1]), list = g[2] || [];

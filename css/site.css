@@ -228,6 +228,11 @@ footer a:hover{color:var(--ink)}
 
 /* Hire: featured work plays big (one film per row). */
 #work{grid-template-columns:1fr;max-width:960px}
+/* Work write-up: label, title, then readable paragraphs. */
+.vid .tag{display:block;padding:18px 16px 0;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.vid.has-about h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(24px,3.4vw,32px);line-height:1.05;padding-top:6px}
+.vid .about{padding:6px 16px 4px;max-width:68ch}
+.vid .about p{font-size:16px;color:#d9d5cc;padding:0;margin:0 0 12px;line-height:1.6}
 
 /* What I do: when the three boxes fall into two columns, Production spans the full row (no empty block). */
 #services{container-type:inline-size}
