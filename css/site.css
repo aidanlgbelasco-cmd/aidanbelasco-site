@@ -161,7 +161,9 @@ footer a:hover{color:var(--ink)}
 /* Watch clip is landscape with Aidan left of centre: keep him in frame when cropped. */
 .panel[href="watch.html"] .poster,.panel[href="watch.html"] video,.hero video[src$="watch.mp4"]{object-position:44% 40%}
 /* Shop clip is square with the full portrait photo in the middle: favour the top where the print is. */
-.panel[href="shop.html"] .poster,.panel[href="shop.html"] video,.hero video[src$="shop.mp4"]{object-position:50% 12%}
+.hero video[src$="shop.mp4"]{object-position:50% 12%}
+/* Home Shop panel uses tall crops (shop-panel.*) so the photos fill the box; on wide phone panels, keep the prints in view. */
+.panel[href="shop.html"] .poster,.panel[href="shop.html"] video{object-position:50% 38%}
 .panel[href="shop.html"].active .poster,.panel[href="shop.html"].active video{transform:none}
 .callme{color:#d9d5cc;margin:-6px 0 22px;font-size:16px}
 .callme a{color:var(--gold);font-weight:600;text-decoration:none;white-space:nowrap}
