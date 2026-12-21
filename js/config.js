@@ -3,10 +3,12 @@ window.AB = {
   // Where the Shopify store lives.
   shopBase: "https://shop.aidanbelasco.com",
 
-  // Where quote requests are sent. Aidan chooses this address.
-  quoteEmail: "aidanlgbelasco@gmail.com",
+  // Aidan's Google Calendar booking page (the free 15-minute call). Paste the
+  // booking page's link between the quotes. Left empty, the Book buttons stay
+  // hidden and "Call or text" becomes the main button.
+  bookingUrl: "https://calendar.google.com/calendar/appointments/schedules/AcZssZ22ei8RxogqGwCcNokW7DBCYhyEQCu_oh_98gPSgNzbvuU-P2mfeHN0Cjm08T75Q6_7T6zEhLBm?gv=true",
 
-  // Shown on the Hire page for calls and texts. Digits only.
+  // Shown on the Book page for calls and texts. Digits only.
   phone: "2015613516",
 
   youtube: "https://www.youtube.com/@AidanBelasco",
@@ -18,7 +20,7 @@ window.AB = {
     // { id: "XXXXXXXXXXX", title: "Film title" }
   ],
 
-  // Featured work at the bottom of the Hire page (YouTube videos, played on the page).
+  // Featured work at the bottom of the Book page (YouTube videos, played on the page).
   // Leave empty and the section stays hidden. id = the part after "watch?v=" in the YouTube link.
   // Optional write-up: tag = short label above the title, about = paragraphs under it.
   // A video with no "about" shows only its title and YouTube link.

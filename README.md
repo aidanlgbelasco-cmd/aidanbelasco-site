@@ -1,10 +1,11 @@
 # AidanBelasco.com
 
-The website for Aidan Belasco: Watch, Shop and Hire.
+The website for Aidan Belasco: Watch, Shop and Book.
 
 Plain HTML, CSS and JavaScript. No build step.
 
-- Settings (shop address, quote email, phone, products, short films): `js/config.js`
+- Settings (shop address, booking page link, phone, products, short films): `js/config.js`
+- `book.html` is the Book tab; `hire.html` only redirects old links to it
 - Watch page videos: `js/videos.js`, rewritten daily by `tools/update_videos.py`
 
 ## Where the master copy lives

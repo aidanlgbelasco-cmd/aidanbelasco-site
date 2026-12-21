@@ -103,7 +103,7 @@
       frame.parentNode.replaceChild(el("div", { class: "frame" }, [f]), frame);
     });
     var kids = [frame];
-    // Optional write-up (Hire page): a short label, then paragraphs. Without it the card is unchanged.
+    // Optional write-up (Book page): a short label, then paragraphs. Without it the card is unchanged.
     var about = (v.about || []).filter(function (t) { return String(t).trim(); });
     if (about.length && v.tag) kids.push(el("span", { class: "tag", text: v.tag }));
     kids.push(el("h3", { text: v.title }));
@@ -144,37 +144,34 @@
     });
   }
 
-  // ---------- Hire: request a quote ----------
-  var mail = $("[data-mail]"), tel = $("[data-tel]");
-  if (mail) {
-    var picked = "";
-    var setMail = function () {
-      var subject = "Quote request" + (picked ? ": " + picked : "");
-      var body = "Hi Aidan,\n\nName:\nWhat I need:" + (picked ? " " + picked : "") +
-        "\nDate:\nTown or venue:\n\nAnything else:\n";
-      mail.href = "mailto:" + (AB.quoteEmail || "") + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      var f = $(".for");
-      if (f) { f.hidden = !picked; f.textContent = picked ? "Asking about: " + picked : ""; }
-    };
-    setMail();
-    if (tel) {
-      var d = String(AB.phone || "").replace(/\D/g, "");
-      if (d.length === 10) {
-        tel.href = "tel:+1" + d;
-        $("span", tel).textContent = "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
-        tel.hidden = false;
-      }
+  // ---------- Book: free call ----------
+  // Book buttons open the Google Calendar booking page in a new tab. With no
+  // booking page set in config.js they stay hidden and "Call or text" leads.
+  var bookUrl = String(AB.bookingUrl || "").trim();
+  var canBook = /^https:\/\//.test(bookUrl);
+  $$("[data-book]").forEach(function (a) {
+    if (!canBook) return;
+    a.href = bookUrl; a.target = "_blank"; a.rel = "noopener"; a.hidden = false;
+  });
+  var tel = $("[data-tel]");
+  if (tel) {
+    var d = String(AB.phone || "").replace(/\D/g, "");
+    if (d.length === 10) {
+      tel.href = "tel:+1" + d;
+      $("span", tel).textContent = "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
+      tel.classList.toggle("ghost", canBook);
+      tel.hidden = false;
     }
-    var quote = $("#quote");
+  }
+  var bookSec = $("#book");
+  if (bookSec) {
     var still = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     $$("[data-svc]").forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
-        picked = a.getAttribute("data-svc");
         $$("[data-svc]").forEach(function (x) { x.classList.toggle("on", x === a); });
-        setMail();
-        quote.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
-        quote.classList.remove("flash"); void quote.offsetWidth; quote.classList.add("flash");
+        bookSec.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+        bookSec.classList.remove("flash"); void bookSec.offsetWidth; bookSec.classList.add("flash");
       });
     });
   }
