@@ -3,10 +3,10 @@ window.AB = {
   // Where the Shopify store lives.
   shopBase: "https://shop.aidanbelasco.com",
 
-  // Aidan's Google Calendar booking page (the free 15-minute call). Paste the
-  // booking page's link between the quotes. Left empty, the Book buttons stay
-  // hidden and "Call or text" becomes the main button.
-  bookingUrl: "https://calendar.google.com/calendar/appointments/schedules/AcZssZ22ei8RxogqGwCcNokW7DBCYhyEQCu_oh_98gPSgNzbvuU-P2mfeHN0Cjm08T75Q6_7T6zEhLBm?gv=true",
+  // Aidan's Cal.com booking link (the free 15-minute phone call), the part after
+  // "cal.com/". The Book page shows this calendar right on the page. Left empty,
+  // the calendar stays hidden and "Call or text" becomes the main button.
+  calLink: "belascomedia/call",
 
   // Shown on the Book page for calls and texts. Digits only.
   phone: "2015613516",

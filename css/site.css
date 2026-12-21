@@ -220,6 +220,43 @@ footer a:hover{color:var(--ink)}
 .hero .cta{margin-top:18px}
 #book{scroll-margin:calc(var(--bar) + 20px);padding:4px 0}
 #book .callme{margin:0 0 18px}
+/* Book tab calendar: our month grid + time buttons, then Cal's form for the picked time. */
+.booker{background:var(--card);border:1px solid var(--line);margin:0 0 18px}
+.bk-pick{display:grid;grid-template-columns:minmax(0,1fr)}
+.bk-cal{padding:20px 18px 18px}
+.bk-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bk-month{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:26px;letter-spacing:.02em}
+.bk-nav{width:44px;height:44px;border:1px solid var(--line);background:none;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.bk-nav:hover:not(:disabled){border-color:var(--ink)}
+.bk-nav:disabled{opacity:.25;cursor:default}
+.bk-dow,.bk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.bk-dow span{text-align:center;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-bottom:6px}
+.bk-d{aspect-ratio:1;border:0;background:none;color:var(--dim);font:inherit;font-size:16px;opacity:.45;position:relative}
+.bk-d.open{background:#232326;color:var(--ink);font-weight:600;opacity:1;cursor:pointer}
+.bk-d.open:hover{background:#2e2e32}
+.bk-d.sel{background:var(--gold);color:#0a0a0b}
+.bk-d.today::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gold)}
+.bk-d.sel.today::after{background:#0a0a0b}
+.bk-side{padding:18px;border-top:1px solid var(--line)}
+.bk-day{font-weight:600;margin:0 0 12px}
+.bk-times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.bk-time{height:44px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.bk-time:hover,.bk-time:focus-visible{border-color:var(--gold);color:var(--gold)}
+.bk-tz{color:var(--dim);font-size:13px;margin:14px 0 0}
+.booker.loading .bk-days,.booker.loading .bk-times{opacity:.4}
+.bk-picked{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.bk-change{background:none;border:0;color:var(--gold);font:inherit;font-weight:600;cursor:pointer;padding:10px 0}
+.bk-frame{min-height:520px}
+@media (min-width:760px){
+  .bk-pick{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .bk-side{border-top:0;border-left:1px solid var(--line)}
+  .bk-times{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bk-d{aspect-ratio:auto;height:52px}
+}
+/* Fallback: Cal's own calendar, only if the open times can't be loaded. */
+.cal{width:100%;min-height:460px;margin:0 0 18px;overflow:auto}
+.calfall{color:var(--dim);font-size:14px;margin:-6px 0 18px}
+.calfall a{color:var(--gold);font-weight:600}
 .ask{display:flex;flex-wrap:wrap;gap:10px;max-width:640px}
 .ask .btn{flex:1 1 240px;text-align:center}
 #book.flash .sec{animation:flash 1.2s ease}

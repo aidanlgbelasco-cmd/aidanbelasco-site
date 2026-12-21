@@ -145,14 +145,166 @@
   }
 
   // ---------- Book: free call ----------
-  // Book buttons open the Google Calendar booking page in a new tab. With no
-  // booking page set in config.js they stay hidden and "Call or text" leads.
-  var bookUrl = String(AB.bookingUrl || "").trim();
-  var canBook = /^https:\/\//.test(bookUrl);
-  $$("[data-book]").forEach(function (a) {
-    if (!canBook) return;
-    a.href = bookUrl; a.target = "_blank"; a.rel = "noopener"; a.hidden = false;
-  });
+  // Our own calendar and time buttons, filled from Cal.com's public list of open
+  // times. Picking a time opens Cal's booking form for that exact time, so the
+  // booking itself always goes through Cal. If the open times can't be loaded,
+  // Cal's full calendar shows instead. With no calLink in config.js, nothing
+  // shows and "Call or text" leads.
+  var calLink = String(AB.calLink || "").trim().replace(/^https?:\/\/cal\.com\//, "");
+  var booker = $("#booker"), calBox = $("#cal");
+  var canBook = !!(calLink && booker);
+  $$("[data-book]").forEach(function (a) { if (canBook) a.hidden = false; });
+  $$("[data-cal-page]").forEach(function (a) { a.href = "https://cal.com/" + calLink; });
+
+  function loadCal() {
+    if (window.Cal && window.Cal.ns && window.Cal.ns.call) return;
+    // Cal's own loader (from the Embed button in Cal.com), unchanged.
+    (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "call", { origin: "https://app.cal.com" });
+    Cal.ns.call("ui", {
+      theme: "dark",
+      cssVarsPerTheme: { dark: { "cal-brand": "#e8b53a", "cal-brand-text": "#0a0a0b", "cal-bg": "#131315" } },
+      hideEventTypeDetails: true,
+      layout: "month_view"
+    });
+  }
+
+  // Fallback: Cal's whole calendar, as Cal draws it.
+  function fullCal() {
+    if (!calBox) return;
+    booker.hidden = true; calBox.hidden = false;
+    loadCal();
+    Cal.ns.call("inline", { elementOrSelector: "#cal", config: { layout: "month_view", theme: "dark" }, calLink: calLink });
+    var fall = $(".calfall"), ready = false;
+    Cal.ns.call("on", { action: "linkReady", callback: function () { ready = true; if (fall) fall.hidden = true; } });
+    setTimeout(function () { if (!ready && fall) fall.hidden = false; }, 12000);
+  }
+
+  if (canBook) {
+    booker.hidden = false;
+    loadCal();
+    var parts = calLink.split("/"), user = parts[0], slug = parts[1] || "";
+    var tz = "America/New_York";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    var keyOf = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var view = new Date(today.getFullYear(), today.getMonth(), 1);
+    var maxView = new Date(today.getFullYear(), today.getMonth() + 3, 1);
+    var slots = {}, picked = null, loaded = {}, failed = false;
+    var daysEl = $(".bk-days", booker), monthEl = $(".bk-month", booker);
+    var dayEl = $(".bk-day", booker), timesEl = $(".bk-times", booker);
+    var formBox = $(".bk-form", booker), pickBox = $(".bk-pick", booker);
+    var fmtTime = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz });
+    var fmtDay = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+    var fmtMonth = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+    var dayOfKey = function (k) { return new Date(k + "T12:00:00Z"); };
+    try {
+      var tzName = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "long" }).formatToParts(new Date())
+        .filter(function (x) { return x.type === "timeZoneName"; })[0].value;
+      $(".bk-tz", booker).textContent = "Times are in your time zone (" + tzName + ").";
+    } catch (e) {}
+
+    var fetchMonth = function (m) {
+      var mk = keyOf(m).slice(0, 7);
+      if (loaded[mk]) return Promise.resolve();
+      var from = m < today ? new Date() : m;
+      var to = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+      var url = "https://api.cal.com/v2/slots?username=" + encodeURIComponent(user) + "&eventTypeSlug=" + encodeURIComponent(slug) +
+        "&start=" + encodeURIComponent(from.toISOString()) + "&end=" + encodeURIComponent(to.toISOString()) + "&timeZone=" + encodeURIComponent(tz);
+      return fetch(url, { headers: { "cal-api-version": "2024-09-04" } })
+        .then(function (r) { if (!r.ok) throw new Error("slots " + r.status); return r.json(); })
+        .then(function (j) {
+          var data = (j && j.data) || {};
+          Object.keys(data).forEach(function (k) { slots[k] = (data[k] || []).map(function (s) { return s.start; }); });
+          loaded[mk] = true;
+        });
+    };
+
+    var drawTimes = function () {
+      timesEl.innerHTML = "";
+      if (!picked) { dayEl.textContent = "No open times this month."; return; }
+      dayEl.textContent = fmtDay.format(dayOfKey(picked));
+      (slots[picked] || []).forEach(function (iso) {
+        var b = el("button", { type: "button", class: "bk-time", text: fmtTime.format(new Date(iso)) });
+        b.addEventListener("click", function () { openForm(picked, iso); });
+        timesEl.appendChild(b);
+      });
+    };
+
+    var drawMonth = function () {
+      monthEl.textContent = fmtMonth.format(view);
+      $$(".bk-nav", booker).forEach(function (b) {
+        var d = +b.getAttribute("data-dir");
+        b.disabled = d < 0 ? view <= new Date(today.getFullYear(), today.getMonth(), 1) : view >= maxView;
+      });
+      daysEl.innerHTML = "";
+      var lead = view.getDay(), n = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+      for (var i = 0; i < lead; i++) daysEl.appendChild(el("span", { class: "bk-gap" }));
+      for (var d = 1; d <= n; d++) {
+        var k = keyOf(new Date(view.getFullYear(), view.getMonth(), d));
+        var open = !!(slots[k] && slots[k].length);
+        var b = el("button", { type: "button", class: "bk-d" + (open ? " open" : "") + (k === picked ? " sel" : "") + (k === keyOf(today) ? " today" : ""), text: String(d) });
+        b.setAttribute("aria-label", fmtDay.format(dayOfKey(k)) + (open ? ", " + slots[k].length + " open times" : ", no open times"));
+        if (k === picked) b.setAttribute("aria-pressed", "true");
+        if (!open) b.disabled = true;
+        (function (key) { b.addEventListener("click", function () { picked = key; drawMonth(); drawTimes(); }); })(k);
+        daysEl.appendChild(b);
+      }
+    };
+
+    var showMonth = function (keepPick) {
+      booker.classList.add("loading");
+      dayEl.textContent = "Loading open times…"; timesEl.innerHTML = "";
+      drawMonth();
+      return fetchMonth(view).then(function () {
+        booker.classList.remove("loading");
+        if (!keepPick || !(slots[picked] || []).length) {
+          picked = null;
+          Object.keys(slots).sort().some(function (k) {
+            if (k.slice(0, 7) === keyOf(view).slice(0, 7) && slots[k].length) { picked = k; return true; }
+          });
+        }
+        drawMonth(); drawTimes();
+      });
+    };
+
+    var openForm = function (key, iso) {
+      var utc = new Date(iso).toISOString();
+      $(".bk-when", booker).textContent = fmtDay.format(dayOfKey(key)) + " at " + fmtTime.format(new Date(iso));
+      $(".bk-change", booker).hidden = false;
+      pickBox.hidden = true; formBox.hidden = false;
+      var frame = $(".bk-frame", booker); frame.innerHTML = "";
+      var holder = el("div", { id: "bk-f" + Date.now() }); frame.appendChild(holder);
+      Cal.ns.call("inline", {
+        elementOrSelector: "#" + holder.id,
+        config: { layout: "month_view", theme: "dark", date: key, slot: utc },
+        calLink: calLink + "?date=" + key + "&slot=" + encodeURIComponent(utc)
+      });
+      formBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    $(".bk-change", booker).addEventListener("click", function () {
+      formBox.hidden = true; $(".bk-frame", booker).innerHTML = ""; pickBox.hidden = false;
+      loaded = {}; slots = {};
+      showMonth(true).catch(fullCal);
+      booker.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    Cal.ns.call("on", { action: "bookingSuccessful", callback: function () {
+      $(".bk-when", booker).textContent = "You're booked for " + $(".bk-when", booker).textContent + ". I'll call you then. The details are in your email.";
+      $(".bk-change", booker).hidden = true;
+    } });
+    $$(".bk-nav", booker).forEach(function (b) {
+      b.addEventListener("click", function () {
+        view = new Date(view.getFullYear(), view.getMonth() + (+b.getAttribute("data-dir")), 1);
+        showMonth(false).catch(fullCal);
+      });
+    });
+    showMonth(false).then(function () {
+      // Nothing open this month (late in the month): jump to next month once.
+      if (!picked && view < maxView) { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); return showMonth(false); }
+    }).catch(fullCal);
+  }
   var tel = $("[data-tel]");
   if (tel) {
     var d = String(AB.phone || "").replace(/\D/g, "");
@@ -170,7 +322,7 @@
       a.addEventListener("click", function (e) {
         e.preventDefault();
         $$("[data-svc]").forEach(function (x) { x.classList.toggle("on", x === a); });
-        bookSec.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+        bookSec.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
         bookSec.classList.remove("flash"); void bookSec.offsetWidth; bookSec.classList.add("flash");
       });
     });
