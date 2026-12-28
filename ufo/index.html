@@ -44,7 +44,7 @@ p{margin:0}
 #view canvas{display:block;width:100%;height:100%}
 .full{position:absolute;inset:0;display:grid;padding:var(--t) var(--r) var(--b) var(--l)}
 #start{align-content:space-between;justify-items:center;text-align:center;background:linear-gradient(#010708b8,#01070800 42%,#01070800 52%,#010708e6 82%)}
-#start h1{font-size:min(20vw,15svh,150px);margin-top:4px}
+#start h1{font-size:min(20vw,13vh,150px);font-size:min(20vw,15svh,150px);margin-top:4px}
 #start .by{font-size:16px;font-weight:700}
 #start .low{display:grid;gap:18px;justify-items:center;width:100%;max-width:420px}
 #start .how{font-size:18px;line-height:1.4;max-width:34ch;text-wrap:balance}
@@ -105,17 +105,18 @@ p{margin:0}
 <style>
 .card{place-items:center;align-content:center;gap:14px;text-align:center;background:#010708b8}
 .card .btn{width:min(100%,340px)}
-#over .num{font-size:min(30vw,22svh,190px);line-height:1}
+#over .num{font-size:min(30vw,19vh,190px);font-size:min(30vw,22svh,190px);line-height:1}
 #over h2{font-size:clamp(28px,8vw,44px);text-wrap:balance}
 #over .best{font-weight:700}
 #over .ask{margin-top:18px;font-size:18px;max-width:30ch;text-wrap:balance}
 #hold h2{font-size:clamp(44px,13vw,72px);margin-bottom:10px}
 /* small phones, and phones held sideways */
+@media(max-aspect-ratio:4/5){#start h1{font-size:min(20vw,9.6vh,150px);font-size:min(20vw,9.6svh,150px)}} /* keeps the title off the ship when Safari's bars are showing */
 @media(max-height:700px) and (max-aspect-ratio:1/1){#start{background:linear-gradient(#010708b8,#01070800 40%,#01070800 46%,#010708e6 70%)}}
 @media(max-height:480px){
-#start{background:linear-gradient(#010708c0,#01070820 45%,#010708c0 62%,#010708f0)}#start h1{font-size:19svh;margin:0}#start .low{max-width:640px;gap:8px}#start .how{font-size:16px;max-width:none}#start .btn{max-width:360px;min-height:48px}
-#over{grid-template-columns:repeat(2,min(42vw,300px));justify-content:center;gap:6px 14px}#over>*{grid-column:1/-1}#over .num{font-size:25svh}#over h2{font-size:28px}#over .ask{order:1;margin-top:8px;font-size:16px;max-width:none}#over .btn{order:2;grid-column:auto;min-height:48px;width:100%}
-#say,#say.sm{inset:46% 0 auto;font-size:44px}.rec{margin-top:-34px}.rec .num{font-size:44px}.foot .num{font-size:26px}
+#start{background:linear-gradient(#010708c0,#01070820 45%,#010708c0 62%,#010708f0)}#start h1{font-size:17vh;font-size:19svh;margin:0}#start .low{max-width:640px;gap:8px}#start .how{font-size:16px;max-width:none}#start .btn{max-width:360px;min-height:48px}
+#over{grid-template-columns:repeat(2,min(42vw,300px));justify-content:center;gap:6px 14px}#over>*{grid-column:1/-1}#over .num{font-size:22vh;font-size:25svh}#over h2{font-size:28px}#over .ask{order:1;margin-top:8px;font-size:16px;max-width:none}#over .btn{order:2;grid-column:auto;min-height:48px;width:100%}
+#say,#say.sm{inset:46% 0 auto;font-size:44px}.bat{max-width:26vw}.rec{margin-top:-34px}.rec .num{font-size:44px}.foot .num{font-size:26px}
 }
 </style>
 <section class="full card" id="hold" hidden><h2>Paused</h2><button class="btn" id="keep">Keep driving</button><button class="btn line" id="redo">Start over</button></section>
@@ -551,7 +552,9 @@ addEventListener('keydown',e=>{const k=K[e.code];if(k&&G.mode==='play'){e.preven
 addEventListener('keyup',e=>{if(K[e.code]){held.delete(e.code);sides()}});
 for(const n of['contextmenu','touchmove','gesturestart','dblclick'])addEventListener(n,e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);A?.c.suspend?.()}else A?.c.resume?.()});
-addEventListener('resize',size);
+// turning the phone: redraw right away (a paused game has no next frame), and look again once iPhones settle on the new size
+const fit=()=>{size();cam.updateProjectionMatrix();gl.render(scene,cam)};
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,400));
 
 function hud(){
   const L=G.left;$('cell').style.transform=`scaleX(${clamp(L/T.full)})`;$('left').textContent=Math.ceil(L);$('bat').classList.toggle('low',L<8);
