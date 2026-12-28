@@ -7,6 +7,7 @@ Plain HTML, CSS and JavaScript. No build step.
 - Settings (shop address, Cal.com booking link, phone, products, short films): `js/config.js`
 - `book.html` is the Book tab (its calendar reads open times from Cal.com; picking a time opens Cal's booking form); `hire.html` only redirects old links to it
 - After changing `css/site.css`, `js/site.js` or `js/config.js`, bump the `?v=` tag on their links in every page (book, index, shop, watch) so phones load the new files instead of an old saved copy
+- `ufo/` is the game Get the Shot (aidanbelasco.com/ufo). Hidden on purpose: no page links to it and search engines are told to skip it
 - Watch page videos: `js/videos.js`, rewritten daily by `tools/update_videos.py`
 
 ## Where the master copy lives
