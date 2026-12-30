@@ -5,11 +5,12 @@ window.AB = {
 
   // Aidan's Cal.com booking link (the free 15-minute phone call), the part after
   // "cal.com/". The Book page shows this calendar right on the page. Left empty,
-  // the calendar stays hidden and "Call or text" becomes the main button.
+  // the calendar stays hidden and the email button is what's left.
   calLink: "belascomedia/call",
 
-  // Shown on the Book page for calls and texts. Digits only.
-  phone: "2015613516",
+  // Off the site since 2026-12-30: people book on the calendar or email instead.
+  // Leave empty and no number shows anywhere. Digits only if it ever comes back.
+  phone: "",
 
   youtube: "https://www.youtube.com/@AidanBelasco",
   instagram: "https://www.instagram.com/aidanbelasco.fitness/",
