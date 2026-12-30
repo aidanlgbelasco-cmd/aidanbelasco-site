@@ -211,14 +211,25 @@ footer a:hover{color:var(--ink)}
 .hero .sub.wide{max-width:none}
 @media (min-width:700px){.hero .sub.wide{white-space:nowrap}}
 
-/* Book: what I do + book a call */
+/* Book: offers that open + book a call */
 .svc{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
-.svc a{background:var(--bg);display:flex;gap:16px;align-items:flex-start;padding:22px;text-decoration:none;transition:background .2s}
-.svc a:hover,.svc a.on{background:var(--card)}
+.svc details{background:var(--bg)}
+.svc summary{display:flex;gap:16px;align-items:flex-start;padding:22px;cursor:pointer;list-style:none;transition:background .2s}
+.svc summary::-webkit-details-marker{display:none}
+.svc summary>span{flex:1}
+.svc summary::after{content:"+";flex:none;font-family:var(--display);font-size:30px;line-height:26px;width:24px;text-align:center;color:var(--gold)}
+.svc details[open] summary::after{content:"\2013"}
+.svc summary:hover,.svc details[open]{background:var(--card)}
+.svc details[open] b{color:var(--gold)}
 .svc svg{flex:none;width:28px;height:28px;margin-top:2px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .svc b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:26px;line-height:1;margin-bottom:6px}
 .svc small{display:block;font-size:14px;color:var(--dim);line-height:1.5}
-.svc a.on b{color:var(--gold)}
+.svc .more{padding:0 22px 24px 66px;max-width:760px}
+.svc .more p{margin:0 0 14px;font-size:16px;line-height:1.6;color:#d9d5cc}
+.svc .more strong{color:var(--ink)}
+.svc .more .btn{margin-top:4px}
+@media (max-width:520px){.svc .more{padding-left:22px}.svc .more .btn{display:block;text-align:center}}
+.about-call{margin:0 0 14px;font-weight:600;color:var(--gold)}
 .hero .cta{margin-top:18px}
 #book{scroll-margin:calc(var(--bar) + 20px);padding:4px 0}
 #book .callme{margin:0 0 18px}
@@ -272,10 +283,6 @@ footer a:hover{color:var(--ink)}
 .vid.has-about h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(24px,3.4vw,32px);line-height:1.05;padding-top:6px}
 .vid .about{padding:6px 16px 4px;max-width:68ch}
 .vid .about p{font-size:16px;color:#d9d5cc;padding:0;margin:0 0 12px;line-height:1.6}
-
-/* What I do: one column on phones, two columns once there's room; an odd last box spans the row (no empty cell). */
-#services{container-type:inline-size}
-@container (min-width:521px){.svc{grid-template-columns:1fr 1fr}.svc a:last-child:nth-child(odd){grid-column:1/-1}}
 
 /* Book clip is the landscape quinceañera loop: keep the throne and dance floor in the narrow panel. */
 .panel[href="book.html"] .poster,.panel[href="book.html"] video{object-position:42% 50%}

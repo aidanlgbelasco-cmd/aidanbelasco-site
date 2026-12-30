@@ -153,6 +153,7 @@
   var calLink = String(AB.calLink || "").trim().replace(/^https?:\/\/cal\.com\//, "");
   var booker = $("#booker"), calBox = $("#cal");
   var canBook = !!(calLink && booker);
+  var aboutCall = ""; // the offer they tapped; it rides along into the booking form
   $$("[data-book]").forEach(function (a) { if (canBook) a.hidden = false; });
   $$("[data-cal-page]").forEach(function (a) { a.href = "https://cal.com/" + calLink; });
 
@@ -276,9 +277,11 @@
       pickBox.hidden = true; formBox.hidden = false;
       var frame = $(".bk-frame", booker); frame.innerHTML = "";
       var holder = el("div", { id: "bk-f" + Date.now() }); frame.appendChild(holder);
+      var cfg = { layout: "month_view", theme: "dark", date: key, slot: utc };
+      if (aboutCall) cfg.notes = "Asking about: " + aboutCall + ". More about it: ";
       Cal.ns.call("inline", {
         elementOrSelector: "#" + holder.id,
-        config: { layout: "month_view", theme: "dark", date: key, slot: utc },
+        config: cfg,
         calLink: calLink + "?date=" + key + "&slot=" + encodeURIComponent(utc)
       });
       formBox.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -321,7 +324,9 @@
     $$("[data-svc]").forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
-        $$("[data-svc]").forEach(function (x) { x.classList.toggle("on", x === a); });
+        aboutCall = a.getAttribute("data-svc");
+        var line = $("#about-call");
+        if (line) { line.textContent = "Calling about: " + aboutCall; line.hidden = false; }
         bookSec.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
         bookSec.classList.remove("flash"); void bookSec.offsetWidth; bookSec.classList.add("flash");
       });
